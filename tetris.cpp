@@ -5,6 +5,45 @@ using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
+const int cell_size = 30;
+const int board_rows = 20;
+const int board_cols = 10;
+
+int board[board_rows][board_cols];
+
+void colour_1px(int x, int y, int r, int g, int b) {
+    if (x < 300 && x >= 0 && y >= 0 && y < 600) {
+        if (r >= 0 && r < 256 && g >= 0 && g < 256 && b >= 0 && b < 256) {
+            img.pic[y][x][0] = r;
+            img.pic[y][x][1] = g;
+            img.pic[y][x][2] = b;
+        }
+    }
+}
+
+void colour_1square(int col, int row, int r, int g, int b) {
+    // col is 0 to 9 because each square will be 30x30 px
+    // row is 0 to 19
+    int px_x = col * cell_size;
+    int px_y = row * cell_size;
+    int i = px_x + cell_size;
+    int j = px_y + cell_size;
+    while (px_x < i) {
+        while (px_y < j) {
+            colour_1px(px_x, px_y, r, g, b);
+            px_y++;
+        }
+        px_x++;
+        px_y = row * cell_size;
+    }
+}
+
+void draw_board() { //makes an empty board
+
+}
+
+
+
 int main() {
     img.W = 300;
     img.H = 600;
@@ -16,10 +55,12 @@ int main() {
             close_display();   // display() returns false next time, so the loop ends
         }
         // Your game goes here.
+     
     }
 
     return 0;
 }
+
 
 
 /*
