@@ -135,14 +135,26 @@ int main() {
     img.H = 600;
 
     cout << "Q: quit\n";
+    double fall_delay = 0.5;
+    double last_fall_time = 0;
 
     while (display(img, 60)) {
         if (is_key_pressed('Q')) {
             close_display();   // display() returns false next time, so the loop ends
         }
         // Your game goes here.
+        double curr_time = get_time();
+       
+
+        double diff = curr_time - last_fall_time;
+        if (diff >= fall_delay) {
+            piece_row_on_board++;
+            last_fall_time = get_time();
+        }
+
         draw_board();
         draw_piece();
+
     }
 
     return 0;
