@@ -1,3 +1,6 @@
+// Mahnoor Tariq BSCS26050
+
+
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
@@ -38,8 +41,22 @@ void colour_1square(int col, int row, int r, int g, int b) {
     }
 }
 
-void draw_board() { //makes an empty board
-
+void draw_board() { 
+    int x = 0;
+    int y = 0;
+    while (x < board_rows) {
+        while (y < board_cols) {
+            if (board[x][y] == 0) {
+                colour_1square(y, x, 90, 90, 90);
+            }
+            else {
+                colour_1square(y, x, 255, 0, 0);
+            }
+            y++;
+        }
+        y = 0;
+        x++;
+    }
 }
 
 
@@ -55,7 +72,10 @@ int main() {
             close_display();   // display() returns false next time, so the loop ends
         }
         // Your game goes here.
-     
+        board[19][0] = 1;
+        board[19][9] = 1;
+        board[0][5] = 1;
+        draw_board();
     }
 
     return 0;
@@ -70,7 +90,7 @@ g++ tetris.cpp helper.cpp -o tetris_app.exe -IC:/raylib/raylib/src -LC:/raylib/r
 
 Build and run on macOS:
 g++ -std=c++17 tetris.cpp helper.cpp -o tetris_app -I$(brew --prefix)/include -L$(brew --prefix)/lib -lraylib
-./tetris_app
+tetris_app
 
 Build and run on Linux:
 g++ -std=c++17 -O2 tetris.cpp helper.cpp -o tetris_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
