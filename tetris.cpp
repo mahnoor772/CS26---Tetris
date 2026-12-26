@@ -59,6 +59,75 @@ void draw_board() {
     }
 }
 
+int pieces[7][4][4] = {
+    { { 1,1,1,0 },   // T shape
+        { 0,1,0,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    },
+
+    { { 1,1,0,0 },   // O shape
+        { 1,1,0,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+
+    },
+
+    { { 1,0,0,0 },  // I shape
+        { 1,0,0,0 },
+        { 1,0,0,0 },
+        { 1,0,0,0 }
+    },
+
+    {   { 0,1,0,0 },  // J shape
+        { 0,1,0,0 },
+        { 1,1,0,0 },
+        { 0,0,0,0 }
+
+    },
+
+    {   { 1,0,0,0 },  // L shape
+        { 1,0,0,0 },
+        { 1,1,0,0 },
+        { 0,0,0,0 }
+
+    },
+
+    { { 1,1,0,0 },    // Z shape
+        { 0,1,1,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+    },
+
+    { { 0,1,1,0 },    // S shape
+        { 1,1,0,0 },
+        { 0,0,0,0 },
+        { 0,0,0,0 }
+
+    }
+};
+int pieceNum = 0;
+int piece_col_on_board = 3;
+int piece_row_on_board = 0;
+
+void draw_piece() {
+    int board_column, board_row;
+    int x = 0;
+    int y = 0;
+    while (x < 4) {
+        while (y < 4) {
+            board_column = piece_col_on_board + y;
+            board_row = piece_row_on_board + x;
+            if (pieces[pieceNum][x][y] == 1) {
+                colour_1square(board_column, board_row, 255, 0, 0);
+
+            }
+            y++;
+        }
+        y = 0;
+        x++;
+    }
+}
 
 
 int main() {
@@ -72,10 +141,8 @@ int main() {
             close_display();   // display() returns false next time, so the loop ends
         }
         // Your game goes here.
-        board[19][0] = 1;
-        board[19][9] = 1;
-        board[0][5] = 1;
         draw_board();
+        draw_piece();
     }
 
     return 0;
