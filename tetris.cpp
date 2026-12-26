@@ -4,6 +4,8 @@
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
+#include <cstdlib>
+#include <ctime>
 using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
@@ -129,6 +131,31 @@ void draw_piece() {
     }
 }
 
+void copy_curr_piece() {
+    int board_column, board_row;
+    int x = 0;
+    int y = 0;
+    while (x < 4) {
+        while (y < 4) {
+            if (pieces[pieceNum][x][y] == 1) {
+                board_row = piece_row_on_board + x;
+                board_column = piece_col_on_board + y;
+                board[board_row][board_column] = pieceNum + 1;
+            }
+            y++;
+        }
+        y = 0;
+        x++;
+    }
+}
+
+
+void reset_piece() {
+    piece_row_on_board = 0;
+    piece_col_on_board = 3;
+    pieceNum = rand() % 7;
+}
+
 bool collision_check(int row, int col) {
     int x = 0;
     int y = 0;
@@ -143,7 +170,7 @@ bool collision_check(int row, int col) {
                     return false;
                 }
 
-                if (board[row][col] != 0) {
+                if (board[r][c] != 0) {
                     return false;
                 }
          
@@ -166,6 +193,7 @@ int main() {
     cout << "Q: quit\n";
     double fall_delay = 0.5;
     double last_fall_time = 0;
+    srand(time(0));
 
     while (display(img, 60)) {
         if (is_key_pressed('Q')) {
@@ -181,9 +209,11 @@ int main() {
             if (can_fall == true) {
                 piece_row_on_board++;    
             }
-            last_fall_time = get_time();
-            
-            
+            else {
+                copy_curr_piece();
+                reset_piece();
+            }
+            last_fall_time = get_time();   
         }
 
         draw_board();
