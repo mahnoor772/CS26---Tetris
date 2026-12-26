@@ -10,6 +10,8 @@ using namespace std;
 
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
+bool game_over = false;
+
 const int cell_size = 30;
 const int board_rows = 20;
 const int board_cols = 10;
@@ -182,6 +184,9 @@ bool collision_check(int row, int col) {
                 if (r<0 || r>=board_rows) {
                     return false;
                 }
+                if (c < 0 || c >= board_cols) {
+                    return false;
+                }
 
                 if (board[r][c] != 0) {
                     return false;
@@ -251,7 +256,7 @@ bool is_row_full(int row) {
         if (board[row][y] == 0) {
             return false;
         }
-        y++
+        y++;
     }
     return true;
 }
@@ -261,11 +266,11 @@ void remove_row(int row_to_remove) {
     int y = 0;
     while (x > 0) {
         while (y < board_cols) {
-            board[x][y] = board[x + 1][y];
+            board[x][y] = board[x - 1][y];
             y++;
         }
         y = 0;
-        x++;
+        x--;
     }
     board[0][0] = 0;
     board[0][1] = 0;
@@ -285,7 +290,7 @@ int clear_lines() {
 
     int x = 19;
     int num_rows_removed = 0;
-    while (x >= 0 && removed == false) {
+    while (x >= 0 ) {
         if (is_row_full(x) == true) {
             remove_row(x);
             num_rows_removed++;
@@ -297,6 +302,22 @@ int clear_lines() {
     return num_rows_removed;
 }
 
+void reset_game() {
+    int x = 0;
+    int y = 0;
+    while (x < board_rows) {
+        while (y < board_cols) {
+            colour_1square(y, x, 90, 90, 90);
+            y++;
+        }
+        y = 0;
+        x++;
+    }
+
+    game_over = false;
+    reset_piece();
+}
+
 int main() {
     img.W = 300;
     img.H = 600;
@@ -306,52 +327,77 @@ int main() {
     double last_fall_time = 0;
     srand(time(0));
     reset_piece();
+    if (collision_check(piece_row_on_board,piece_col_on_board) == true) {
+        game_over = true;
+    }
 
-    while (display(img, 60)) {
-        if (is_key_pressed('Q')) {
-            close_display();   // display() returns false next time, so the loop ends
-        }
-        // Your game goes here.
-        double curr_time = get_time();
-        bool can_fall;
+    if (is_key_pressed('Q')) {
+        close_display();   // display() returns false next time, so the loop ends
+    }
+    if (is_key_pressed('R')) {
+        reset_game();
+    }
+    if (game_over == false) {
+        while (display(img, 60)) {
+            
+            // Your game goes here.
+            double curr_time = get_time();
+            bool can_fall;
 
-        double diff = curr_time - last_fall_time;
+            double diff = curr_time - last_fall_time;
 
-        can_fall = collision_check(piece_row_on_board + 1, piece_col_on_board);
-        if (is_key_pressed(262) == true) {//right arrow key
-            if (collision_check(piece_row_on_board, piece_col_on_board + 1) == true) {
-                piece_col_on_board++;
-            }
-        }
-        if (is_key_pressed(263) == true) { //left arrow key
-            if (collision_check(piece_row_on_board, piece_col_on_board - 1) == true) {
-                piece_col_on_board--;
-            }
-        }
-        if (is_key_pressed(265) == true) {//up arrow key
-            rotate_piece();
-        }
-
-        if (diff >= fall_delay) {
-              
-            if (can_fall == true) {
-                if (is_key_down(264) == true) { //down arrow key
-                    fall_delay = 0.3;
+            
+            if (is_key_pressed(262) == true) {//right arrow key
+                if (collision_check(piece_row_on_board, piece_col_on_board + 1) == true) {
+                    piece_col_on_board++;
                 }
-                if (is_key_down(264) == false) {
-                    fall_delay = 0.5;
+            }
+            if (is_key_pressed(263) == true) { //left arrow key
+                if (collision_check(piece_row_on_board, piece_col_on_board - 1) == true) {
+                    piece_col_on_board--;
                 }
-                piece_row_on_board++;    
             }
-            else {
-                copy_curr_piece();
-                reset_piece();
+            if (is_key_pressed(265) == true) {//up arrow key
+                rotate_piece();
             }
-            last_fall_time = get_time();   
-        }
 
-        draw_board();
-        draw_piece();
+            if (diff >= fall_delay) {
+                can_fall = collision_check(piece_row_on_board + 1, piece_col_on_board);
+
+                if (can_fall == true) {
+                    if (is_key_down(264) == true) { //down arrow key
+                        fall_delay = 0.1;
+                    }
+                    if (is_key_down(264) == false) {
+                        fall_delay = 0.5;
+                    }
+                    piece_row_on_board++;
+                }
+                else {
+                    copy_curr_piece();
+                    clear_lines();
+                    reset_piece();
+                    if (collision_check == true) {
+                        game_over = true;
+                    }
+                }
+                last_fall_time = get_time();
+            }
+            draw_board();
+            draw_piece();
+        }
+    }
+    else{
+        int x = 7;
+        int y = 0;
+        while (x < 14) {
+            while (y < 10) {
+                colour_1square(y, x, 86, 3, 6); //dark red
+                y++;
+            }
+            x++;
+            y = 0;
+        }
 
     }
 
