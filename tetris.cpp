@@ -245,6 +245,57 @@ void rotate_piece() {
     }
 }
 
+bool is_row_full(int row) {
+    int y = 0;
+    while (y < 10) {
+        if (board[row][y] == 0) {
+            return false;
+        }
+        y++
+    }
+    return true;
+}
+
+void remove_row(int row_to_remove) {
+    int x = row_to_remove;
+    int y = 0;
+    while (x > 0) {
+        while (y < board_cols) {
+            board[x][y] = board[x + 1][y];
+            y++;
+        }
+        y = 0;
+        x++;
+    }
+    board[0][0] = 0;
+    board[0][1] = 0;
+    board[0][2] = 0;
+    board[0][3] = 0;
+    board[0][4] = 0;
+    board[0][5] = 0;
+    board[0][6] = 0;
+    board[0][7] = 0;
+    board[0][8] = 0;
+    board[0][9] = 0;
+
+}
+
+
+int clear_lines() {
+
+    int x = 19;
+    int num_rows_removed = 0;
+    while (x >= 0 && removed == false) {
+        if (is_row_full(x) == true) {
+            remove_row(x);
+            num_rows_removed++;
+        }
+        else {
+            x--;
+        }
+    }
+    return num_rows_removed;
+}
 
 int main() {
     img.W = 300;
