@@ -129,6 +129,35 @@ void draw_piece() {
     }
 }
 
+bool collision_check(int row, int col) {
+    int x = 0;
+    int y = 0;
+    
+    while (x < 4) {
+        
+        while (y < 4) {
+            if (pieces[pieceNum][x][y] == 1) {
+                int r = row + x;
+                int c = col + y;
+                if (r<0 || r>=board_rows) {
+                    return false;
+                }
+
+                if (board[row][col] != 0) {
+                    return false;
+                }
+         
+            }
+            
+            y++;
+        }
+        y = 0;
+        x++;
+    }
+    return true;
+    
+}
+
 
 int main() {
     img.W = 300;
@@ -144,12 +173,17 @@ int main() {
         }
         // Your game goes here.
         double curr_time = get_time();
-       
+        bool can_fall;
 
         double diff = curr_time - last_fall_time;
         if (diff >= fall_delay) {
-            piece_row_on_board++;
+            can_fall = collision_check(piece_row_on_board+1, piece_col_on_board);
+            if (can_fall == true) {
+                piece_row_on_board++;    
+            }
             last_fall_time = get_time();
+            
+            
         }
 
         draw_board();
