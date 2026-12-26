@@ -11,6 +11,20 @@ using namespace std;
 Picture img; // Draw everything into this Picture and display() will show it in a window.
 
 bool game_over = false;
+int colors[8][3] = {
+    { 0,0,0 },
+    { 160,0,240 },
+    { 240,240,0 },
+    { 0,240,240 },
+    { 0,0,240 },
+    { 240,160,0 },
+    { 240,0,0 },
+    { 0,240,0 }
+};
+
+int pieceNum = 0;
+int piece_col_on_board = 3;
+int piece_row_on_board = 0;
 
 const int cell_size = 30;
 const int board_rows = 20;
@@ -22,7 +36,7 @@ int temporary[4][4];
 int backup[4][4];
 
 void colour_1px(int x, int y, int r, int g, int b) {
-    if (x < 300 && x >= 0 && y >= 0 && y < 600) {
+    if (x < img.W && x >= 0 && y >= 0 && y < img.H) {
         if (r >= 0 && r < 256 && g >= 0 && g < 256 && b >= 0 && b < 256) {
             img.pic[y][x][0] = r;
             img.pic[y][x][1] = g;
@@ -57,7 +71,7 @@ void draw_board() {
                 colour_1square(y, x, 90, 90, 90);
             }
             else {
-                colour_1square(y, x, 255, 0, 0);
+                colour_1square(y, x, colors[board[x][y]][0], colors[board[x][y]][1], colors[board[x][y]][2]);
             }
             y++;
         }
@@ -113,9 +127,7 @@ int pieces[7][4][4] = {
 
     }
 };
-int pieceNum = 0;
-int piece_col_on_board = 3;
-int piece_row_on_board = 0;
+
 
 void draw_piece() {
     int board_column, board_row;
@@ -126,7 +138,7 @@ void draw_piece() {
             board_column = piece_col_on_board + y;
             board_row = piece_row_on_board + x;
             if (curr_shape[x][y] == 1) {
-                colour_1square(board_column, board_row, 255, 0, 0);
+                colour_1square(board_column, board_row, colors[pieceNum+1][0], colors[pieceNum+1][1], colors[pieceNum+1][2]);
 
             }
             y++;
@@ -307,7 +319,7 @@ void reset_game() {
     int y = 0;
     while (x < board_rows) {
         while (y < board_cols) {
-            colour_1square(y, x, 90, 90, 90);
+            board[x][y] = 0;
             y++;
         }
         y = 0;
@@ -316,6 +328,7 @@ void reset_game() {
 
     game_over = false;
     reset_piece();
+
 }
 
 int main() {
@@ -327,16 +340,14 @@ int main() {
     double last_fall_time = 0;
     srand(time(0));
     reset_piece();
-    if (collision_check(piece_row_on_board,piece_col_on_board) == true) {
+    if (collision_check(piece_row_on_board,piece_col_on_board) == false) {
         game_over = true;
     }
 
     if (is_key_pressed('Q')) {
         close_display();   // display() returns false next time, so the loop ends
     }
-    if (is_key_pressed('R')) {
-        reset_game();
-    }
+    
     if (game_over == false) {
         while (display(img, 60)) {
             
@@ -377,7 +388,7 @@ int main() {
                     copy_curr_piece();
                     clear_lines();
                     reset_piece();
-                    if (collision_check == true) {
+                    if (collision_check(piece_row_on_board,piece_col_on_board) == false) {
                         game_over = true;
                     }
                 }
@@ -388,6 +399,10 @@ int main() {
         }
     }
     else{
+        if (is_key_pressed('R')) {
+            reset_game();
+            last_fall_time = 0;
+        }
         int x = 7;
         int y = 0;
         while (x < 14) {
