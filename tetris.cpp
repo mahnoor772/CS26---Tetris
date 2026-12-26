@@ -15,6 +15,9 @@ const int board_rows = 20;
 const int board_cols = 10;
 
 int board[board_rows][board_cols];
+int curr_shape[4][4];
+int temporary[4][4];
+int backup[4][4];
 
 void colour_1px(int x, int y, int r, int g, int b) {
     if (x < 300 && x >= 0 && y >= 0 && y < 600) {
@@ -120,7 +123,7 @@ void draw_piece() {
         while (y < 4) {
             board_column = piece_col_on_board + y;
             board_row = piece_row_on_board + x;
-            if (pieces[pieceNum][x][y] == 1) {
+            if (curr_shape[x][y] == 1) {
                 colour_1square(board_column, board_row, 255, 0, 0);
 
             }
@@ -137,7 +140,7 @@ void copy_curr_piece() {
     int y = 0;
     while (x < 4) {
         while (y < 4) {
-            if (pieces[pieceNum][x][y] == 1) {
+            if (curr_shape[x][y] == 1) {
                 board_row = piece_row_on_board + x;
                 board_column = piece_col_on_board + y;
                 board[board_row][board_column] = pieceNum + 1;
@@ -154,6 +157,16 @@ void reset_piece() {
     piece_row_on_board = 0;
     piece_col_on_board = 3;
     pieceNum = rand() % 7;
+    int x = 0;
+    int y = 0;
+    while (x < 4) {
+        while (y < 4) {
+            curr_shape[x][y] = pieces[pieceNum][x][y];
+            y++;
+        }
+        y = 0;
+        x++;
+    }
 }
 
 bool collision_check(int row, int col) {
@@ -163,7 +176,7 @@ bool collision_check(int row, int col) {
     while (x < 4) {
         
         while (y < 4) {
-            if (pieces[pieceNum][x][y] == 1) {
+            if (curr_shape[x][y] == 1) {
                 int r = row + x;
                 int c = col + y;
                 if (r<0 || r>=board_rows) {
@@ -185,6 +198,53 @@ bool collision_check(int row, int col) {
     
 }
 
+void rotate_piece() {
+    int x = 0;
+    int y = 0;
+    while (x < 4) {
+        while (y < 4) {
+            backup[x][y] = curr_shape[x][y];  //incase we want to undo the rotation
+            y++;
+        }
+        y = 0;
+        x++;
+    }
+    x = 0;
+    y = 0;
+    while (x < 4) {
+        while (y < 4) {
+            temporary[x][y] = curr_shape[3 - y][x];  // rotates the shape 
+            y++;
+        }
+        y = 0;
+        x++;
+    }
+
+    x = 0;
+    y = 0;
+    while (x < 4) {
+        while (y < 4) {
+            curr_shape[x][y] = temporary[x][y];
+            y++;
+        }
+        y = 0;
+        x++;
+
+    }
+    if (collision_check(piece_row_on_board, piece_col_on_board) == false) { // if the shape doesnt fit
+        x = 0;
+        y = 0;
+        while (x < 4) {
+            while (y < 4) {
+                curr_shape[x][y] = backup[x][y];
+                y++;
+            }
+            y = 0;
+            x++;
+        }
+    }
+}
+
 
 int main() {
     img.W = 300;
@@ -194,6 +254,7 @@ int main() {
     double fall_delay = 0.5;
     double last_fall_time = 0;
     srand(time(0));
+    reset_piece();
 
     while (display(img, 60)) {
         if (is_key_pressed('Q')) {
@@ -215,6 +276,9 @@ int main() {
             if (collision_check(piece_row_on_board, piece_col_on_board - 1) == true) {
                 piece_col_on_board--;
             }
+        }
+        if (is_key_pressed(265) == true) {//up arrow key
+            rotate_piece();
         }
 
         if (diff >= fall_delay) {
