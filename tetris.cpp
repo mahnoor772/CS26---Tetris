@@ -204,9 +204,28 @@ int main() {
         bool can_fall;
 
         double diff = curr_time - last_fall_time;
+
+        can_fall = collision_check(piece_row_on_board + 1, piece_col_on_board);
+        if (is_key_pressed(262) == true) {//right arrow key
+            if (collision_check(piece_row_on_board, piece_col_on_board + 1) == true) {
+                piece_col_on_board++;
+            }
+        }
+        if (is_key_pressed(263) == true) { //left arrow key
+            if (collision_check(piece_row_on_board, piece_col_on_board - 1) == true) {
+                piece_col_on_board--;
+            }
+        }
+
         if (diff >= fall_delay) {
-            can_fall = collision_check(piece_row_on_board+1, piece_col_on_board);
+              
             if (can_fall == true) {
+                if (is_key_down(264) == true) { //down arrow key
+                    fall_delay = 0.3;
+                }
+                if (is_key_down(264) == false) {
+                    fall_delay = 0.5;
+                }
                 piece_row_on_board++;    
             }
             else {
