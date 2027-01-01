@@ -126,11 +126,11 @@ will lose these marks.
 
 **How to use my program (controls):**
 
-- 
+- left and right arrow keys to move pieces. up arrow to rotate. down arrow to make the piece fall faster
 
 **Features that work:**
 
-- 
+- above mentioned controls. line deletion when a row is full. pieces do not fall in places where they cant go.
 
 **Extra features (bonus):**
 
@@ -138,4 +138,4 @@ will lose these marks.
 
 **Known problems / things that do not work:**
 
-- 
+- unsure
